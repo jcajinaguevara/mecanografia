@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de Mecanografía</title>
+<meta name="claude:search" content="Sistema de práctica de mecanografía en español con ocho niveles, desde la fila guía del teclado hasta textos de una página completa en una sesión de 60 minutos. El estudiante escribe sobre un texto, ve la tecla y el dedo que debe usar en un teclado virtual latinoamericano y recibe una nota del 1 al 100 según errores, precisión, velocidad y avance. Es un tutor de escritura al tacto parecido a un curso de mecanografía en línea; el avance queda guardado en cookies del navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro, alentador, de aula técnica; instrumento de precisión.
+   IDEA: un teclado de práctica que se ilumina con la siguiente tecla, como un tablero de instrumento.
+   PICTURE: el teclado virtual con colores por dedo y el texto que se va marcando letra por letra.
+   COLOUR y TYPE: aluminio claro / grafito de noche, tinta negra, naranja #ff4f00 como puntero; Geist + Geist Mono.
+   LAYOUT: niveles en ruta de 8 pasos; práctica con métricas arriba, texto al centro, teclado debajo. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#111216,#ececef);--mut:light-dark(#5b5f67,#9da1a9);--line:light-dark(#d3d5d9,#2e3136);--acc:#ff4f00;--ok:light-dark(#17784a,#4cc38a);--err:light-dark(#c1121f,#ff6b6b);--key:light-dark(#f7f7f8,#25282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:600}
+button,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.4vw,48px)}.top p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who label{font-size:14px;color:var(--mut)}
+.who input{height:44px;width:min(280px,70vw);border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.store{font-size:13px;color:var(--mut);width:100%}
+</style>
+<header class="band"><div class="wrap top">
+  <div><h1>Mecanografía al tacto</h1><p>Ocho niveles, de la fila guía a una página completa en una hora. Aprueba cada nivel con 70 puntos o más para desbloquear el siguiente.</p></div>
+  <div class="who"><label for="nombre">Estudiante</label><input id="nombre" placeholder="Escriba su nombre" maxlength="60" autocomplete="off"><div class="store" id="store"></div></div>
+</div></header>
+
+<style>
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
+.lvc{position:relative;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.lvc:hover:not(:disabled){border-color:var(--ink)}
+.lvc:disabled{cursor:not-allowed;opacity:.55}
+.lvc .num{font:500 13px 'Geist Mono',monospace;color:var(--mut)}
+.lvc h3{font-size:20px}.lvc p{margin:0;font-size:14px;color:var(--mut)}
+.lvc .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:14px;padding-top:8px}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}.pill.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.grp{display:flex;gap:10px;align-items:baseline;margin-top:26px}.grp h2{font-size:22px}.grp span{color:var(--mut);font-size:14px}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:14px}.meter i{display:block;height:100%;background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start}th{font-weight:500;color:var(--mut);font-size:14px}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.empty{color:var(--mut);margin-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<main id="menu" class="band"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end">
+    <h2 style="font-size:28px">Ruta de aprendizaje</h2>
+    <span id="avance" style="color:var(--mut)"></span>
+  </div>
+  <div class="meter"><i id="avbar" style="width:0"></i></div>
+  <div id="niveles"></div>
+
+  <div class="grp"><h2>Historial reciente</h2><span>últimos 10 ejercicios</span></div>
+  <div id="hist"></div>
+  <div class="tools">
+    <button class="btn" id="bReset">Borrar mi avance</button>
+    <button class="btn" id="bDoc">Desbloquear todos (modo docente)</button>
+  </div>
+</div></main>
+
+<style>
+#practica .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+#practica h2{font-size:clamp(24px,3vw,32px)}
+.sub{color:var(--mut);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.st b{display:block;font:600 clamp(22px,3vw,32px)/1.1 'Geist Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st span{font-size:13px;color:var(--mut)}
+.st.t b{color:var(--acc)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pane{position:relative;margin-top:14px}
+#texto{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px 20px;font:400 clamp(18px,2.2vw,24px)/1.75 'Geist Mono',monospace;white-space:pre-wrap;overflow-wrap:break-word;max-height:calc(1.75em * 5 + 36px);overflow-y:auto;cursor:text;scroll-behavior:smooth}
+#texto.foc{border-color:var(--ink)}
+#texto span{border-radius:3px}
+#texto .k{color:var(--ok)}
+#texto .x{color:#fff;background:var(--err)}
+#texto .cur{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:inset 0 -3px 0 var(--acc)}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 82%,transparent);border-radius:14px;font-weight:600;font-size:18px;text-align:center;padding:20px;cursor:pointer}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--ink);width:0}
+#cap{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.hint{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px}
+.hint kbd{font:600 18px 'Geist Mono',monospace;background:var(--acc);color:#fff;border-radius:6px;padding:1px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+</style>
+<section id="practica" class="band hide"><div class="wrap">
+  <div class="bar">
+    <div><h2 id="pTit"></h2><div class="sub" id="pSub"></div></div>
+    <button class="btn" id="bVolver">← Volver a niveles</button>
+  </div>
+  <div class="stats">
+    <div class="st t"><b id="sT">0:00</b><span id="sTl">Tiempo</span></div>
+    <div class="st"><b id="sP">0</b><span>Palabras por minuto</span></div>
+    <div class="st"><b id="sA">100 %</b><span>Precisión</span></div>
+    <div class="st"><b id="sE">0</b><span>Errores cometidos</span></div>
+  </div>
+  <div class="pane">
+    <div id="texto" tabindex="-1" aria-label="Texto para escribir"></div>
+    <div class="veil" id="veil">Haga clic aquí y empiece a escribir. El tiempo corre con la primera tecla.</div>
+    <input id="cap" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Entrada de escritura">
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="hint" id="hint"></div>
+  <div id="kb"></div>
+  <div class="acts">
+    <button class="btn" id="bPausa">Pausar</button>
+    <button class="btn" id="bRein">Reiniciar</button>
+    <button class="btn pri" id="bFin">Terminar y calificar</button>
+  </div>
+</div></section>
+
+<style>
+#kb{margin-top:16px;background:light-dark(#d9dbdf,#0d0e10);border-radius:16px;padding:clamp(6px,1.2vw,14px);display:grid;gap:clamp(3px,.5vw,6px);box-shadow:inset 0 1px 0 light-dark(#fff,#2a2d31),0 10px 24px -14px #0006}
+.row{display:flex;gap:clamp(3px,.5vw,6px)}
+.ky{flex:1 1 0;height:clamp(32px,4.6vw,52px);border-radius:8px;background:var(--key);border:1px solid var(--line);border-bottom-width:3px;display:flex;align-items:center;justify-content:center;font:500 clamp(11px,1.5vw,17px) 'Geist Mono',monospace;position:relative;transition:transform .08s}
+.ky small{position:absolute;top:2px;left:5px;font-size:.66em;color:var(--mut)}
+.ky.w15{flex-grow:1.5}.ky.w2{flex-grow:2}.ky.w23{flex-grow:2.3}.ky.sp{flex-grow:7}
+.f0{background:light-dark(#f6e3ea,#3a2730)}.f1{background:light-dark(#f7eadb,#3a3024)}.f2{background:light-dark(#f3f0d6,#35331f)}.f3{background:light-dark(#dff0e3,#1f3527)}
+.f4{background:light-dark(#dcecf4,#1d3039)}.f5{background:light-dark(#e3e4f6,#272a3d)}.f6{background:light-dark(#ece2f4,#30273b)}.f7{background:light-dark(#f4e0e0,#3b2525)}.f8{background:light-dark(#eceef0,#2a2d31)}
+.ky.on{background:var(--acc);color:#fff;border-color:#b53800;transform:translateY(1px)}.ky.on small{color:#fff}
+.ky.dk{outline:3px dashed var(--acc);outline-offset:-3px}
+.ky.bad{background:var(--err);color:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px;border:1px solid var(--line)}
+@media(max-width:600px){.ky small{display:none}}
+</style>
+
+<style>
+#resultado .grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+@media(max-width:760px){#resultado .grid{grid-template-columns:minmax(0,1fr)}}
+.ring{aspect-ratio:1;max-width:300px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--v)*1%),var(--line) 0)}
+.ring>div{width:78%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center;align-content:center}
+.ring b{font:700 clamp(56px,9vw,88px)/1 'Geist Mono',monospace}.ring span{color:var(--mut);font-size:14px}
+.verd{margin-top:14px;font-size:18px;font-weight:600}
+.parts{display:grid;gap:12px}
+.part .lab{display:flex;justify-content:space-between;font-size:15px}.part .lab b{font-variant-numeric:tabular-nums}
+.part .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.part .tr i{display:block;height:100%;background:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fx{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.fx b{display:block;font:600 24px/1.2 'Geist Mono',monospace;white-space:nowrap}.fx span{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips span{font:500 15px 'Geist Mono',monospace;border:1px solid var(--err);color:var(--err);border-radius:8px;padding:2px 10px}
+.formula{font-size:14px;color:var(--mut);margin-top:16px;max-width:70ch}
+</style>
+<section id="resultado" class="band hide"><div class="wrap">
+  <h2 style="font-size:clamp(26px,3.4vw,40px)" id="rTit">Resultado</h2>
+  <div class="sub" id="rSub"></div>
+  <div class="grid">
+    <div><div class="ring" id="ring" style="--v:0;--rc:var(--acc)"><div><b id="rNota">0</b><span>de 100 puntos</span></div></div><div class="verd" id="rVer"></div></div>
+    <div>
+      <div class="parts" id="rParts"></div>
+      <div class="facts" id="rFacts"></div>
+      <h3 style="font-size:18px;margin-top:20px">Teclas con más errores</h3>
+      <div class="chips" id="rChips"></div>
+      <p class="formula">Cálculo de la nota: precisión 50 % (100 % de aciertos = puntaje completo; 75 % o menos = 0), velocidad 30 % (palabras por minuto frente a la meta del nivel) y avance 20 % (texto o tiempo completado). La nota mínima es 1 y la máxima 100.</p>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="btn hot" id="rSig">Siguiente nivel →</button>
+    <button class="btn" id="rRep">Repetir nivel</button>
+    <button class="btn" id="rMenu">Ver niveles</button>
+    <button class="btn" id="rCopy">Copiar resultado</button>
+  </div>
+  <textarea id="rTxt" class="hide" readonly style="width:100%;height:160px;margin-top:10px"></textarea>
+</div></section>
+
+<script>
+{
+/* ======= Textos ======= */
+const P1=['asdf','jklñ','fjfj','dkdk','slsl','añañ','sala','salsa','falda','hada','gala','alas','dada','saga','llaga','halla','faja','gasa','jala','fallas','hadas','galas','las','ala','da','ha'];
+const P2=['perro','gato','sopa','fiesta','pared','queso','tarde','puerta','rueda','silla','papel','tela','dedo','pelo','oreja','hoja','fruta','agua','leer','salir','jugar','pato','rosa','tierra','pierna','hotel','estrella','teatro','jirafa','tortuga','gorila','oso','peras','fresa','apio','ajo','helado','pastel','trigo','ruta','dato','tapa'];
+const P3=['casa','mesa','banco','zapato','cuaderno','ventana','computadora','mochila','cocina','bicicleta','camisa','vecino','amigo','escuela','zanahoria','camino','nube','luz','mar','bosque','caballo','vaca','cebolla','maestro','examen','taller','herramienta','barco','mano','brazo','cabeza','nuevo','grande','blanco','verde','pizarra','trabajo','limpieza','equipo','madera'];
+const P4=['camión','árbol','niño','canción','lápiz','música','teléfono','montaña','corazón','mañana','pájaro','número','sábado','línea','año','señal','energía','máquina','útil','razón','pingüino','cigüeña','fácil','compañía','información','también','después','técnico','océano','régimen','sartén','baño','pequeño','diseño','lección'];
+const P5=['El sol sale temprano.','Mi casa tiene un patio grande.','La clase empieza a las ocho.','Costa Rica tiene muchos volcanes.','Ana lee un libro nuevo.','El perro corre en el parque.','Hoy practico con el teclado.','La lluvia moja la calle.','Pedro trabaja en el taller.','Mañana iremos al río.','Escribo sin mirar las teclas.','El café está caliente.','Luisa guarda sus herramientas.','Los árboles dan sombra.'];
+const P6=['¿Cuántas horas practicas cada día? Yo practico 2 horas.','¡Excelente trabajo! Llegaste a 35 palabras por minuto.','El curso tiene 120 horas, divididas en 4 módulos: básico, intermedio, avanzado y final.','Compramos 3 cuadernos, 5 lápices y 1 regla; todo costó 4500 colones.','La reunión es el lunes 14 a las 9:30, en el aula número 6.','Recuerda: la postura correcta evita dolores de espalda y muñecas.','Según el informe, el 85 % de los estudiantes aprobó el examen.','El bus salió a las 7:15 y llegó a las 10:40; el viaje fue largo.','"Practicar todos los días" es la clave para mejorar la velocidad.','El paquete pesa 2,5 kilos y mide 30 por 40 centímetros.'];
+const P7=[
+'La mecanografía es la habilidad de escribir en el teclado usando todos los dedos y sin mirar las teclas. Al principio parece lento, pero con práctica diaria los dedos aprenden el camino de cada letra. Lo importante no es correr, sino escribir con precisión; la velocidad llega sola cuando los movimientos se vuelven automáticos.',
+'Antes de empezar, conviene revisar la postura. La espalda debe quedar recta y apoyada, los pies firmes en el suelo y la pantalla a la altura de los ojos. Los antebrazos forman un ángulo cercano a noventa grados y las muñecas no descansan sobre el borde de la mesa mientras se escribe.',
+'Las teclas F y J tienen una pequeña marca en relieve. Esa marca permite ubicar los dedos índices sin mirar el teclado. Desde allí, cada dedo cubre una columna de teclas y regresa a su posición de descanso después de cada pulsación. Este hábito evita errores y reduce el cansancio de las manos.',
+'Un buen plan de práctica combina sesiones cortas y frecuentes. Quince minutos diarios dan mejores resultados que dos horas seguidas una vez por semana. Al terminar cada ejercicio, vale la pena revisar qué teclas fallaron más y dedicar unos minutos extra a esas letras antes de pasar al siguiente nivel.',
+'En el mundo laboral, escribir con rapidez y exactitud ahorra tiempo en informes, correos, inventarios y bases de datos. Una persona que domina el teclado puede concentrarse en el contenido de lo que escribe y no en buscar cada letra. Por eso la mecanografía sigue siendo una destreza básica en casi cualquier oficio.'];
+const PAG=[
+'El teclado es una de las herramientas que más usamos cada día, aunque pocas veces pensamos en él. La distribución de sus letras viene de las antiguas máquinas de escribir del siglo diecinueve, cuando las teclas movían barras de metal que golpeaban el papel a través de una cinta con tinta. Aquellas máquinas cambiaron la forma de trabajar en oficinas, periódicos y comercios, porque permitían producir documentos claros y ordenados en mucho menos tiempo que la escritura a mano. Con la llegada de las computadoras, la máquina de escribir desapareció de la mayoría de los escritorios, pero el orden de las letras se mantuvo. Por esa razón, quien aprende mecanografía hoy recibe una herencia de más de cien años. En los países de habla hispana se usa con frecuencia el teclado latinoamericano, que incluye la letra ñ junto a la L, una tecla para la tilde y los signos de apertura de pregunta y de exclamación. Conocer bien estas teclas es importante, porque un texto en español sin tildes ni signos correctos pierde claridad y puede cambiar de significado. No es lo mismo escribir "papa" que "papá", ni "esta" que "está". Escribir al tacto significa que la vista se queda en la pantalla o en el documento que se copia, mientras los dedos trabajan solos. Para lograrlo, cada dedo tiene asignadas ciertas teclas y siempre regresa a la fila guía, donde descansan las manos. Los índices se colocan sobre la F y la J, que tienen una pequeña marca en relieve para encontrarlas sin mirar. Los pulgares se encargan de la barra espaciadora. Al principio, esta forma de trabajar parece más lenta que buscar las letras con dos dedos, pero en pocas semanas la diferencia se vuelve enorme. Una persona entrenada puede escribir entre cuarenta y sesenta palabras por minuto, con muy pocos errores y sin cansarse. Además, cuando la mente ya no tiene que pensar dónde está cada letra, queda libre para concentrarse en lo que realmente importa: las ideas, la redacción y la calidad del trabajo. Por eso vale la pena practicar con paciencia, corregir los malos hábitos desde el inicio y medir el avance con regularidad.',
+'Pasar muchas horas frente a la computadora puede afectar la salud si no se toman algunas precauciones sencillas. La ergonomía estudia cómo adaptar el puesto de trabajo a las personas, y no al revés, para evitar molestias y lesiones. El primer punto es la silla: debe permitir apoyar toda la espalda, con los pies planos sobre el suelo o sobre un reposapiés. Las rodillas quedan a la altura de las caderas o un poco más abajo. El segundo punto es la pantalla, que se coloca frente a la persona, a una distancia similar a la longitud del brazo, con el borde superior a la altura de los ojos o ligeramente por debajo. Así el cuello se mantiene en una posición natural. El teclado y el ratón deben estar cerca del cuerpo, a la misma altura, para que los codos queden pegados al tronco y doblados en un ángulo cercano a noventa grados. Las muñecas no deben doblarse hacia arriba ni hacia los lados mientras se escribe. Muchas personas apoyan las muñecas en el borde de la mesa y presionan las teclas con fuerza; ese hábito, repetido durante meses, puede causar dolor y hormigueo en las manos. Lo correcto es mantener las manos ligeramente elevadas, con los dedos curvos y relajados, y pulsar las teclas con suavidad. La iluminación también cuenta. Conviene evitar reflejos en la pantalla y colocarla de forma que las ventanas queden a un costado y no detrás ni delante. Un buen consejo para la vista es aplicar la regla de las pausas: cada cierto tiempo, mirar un objeto lejano durante unos segundos y parpadear varias veces. Las pausas activas son otra medida muy útil. Cada hora, la persona puede levantarse, caminar un poco y hacer estiramientos de cuello, hombros, brazos y dedos. Estos pequeños descansos mejoran la circulación, reducen la tensión muscular y ayudan a mantener la concentración. Finalmente, el orden del escritorio facilita el trabajo y previene accidentes: los cables deben ir recogidos, los objetos de uso frecuente al alcance de la mano y los líquidos lejos de los equipos. Cuidar el cuerpo mientras se trabaja no es un lujo, sino una parte esencial de cualquier oficio moderno.',
+'El agua es uno de los recursos más valiosos del planeta y también uno de los más frágiles. Aunque gran parte de la Tierra está cubierta por océanos, solo una pequeña porción del agua es dulce y está disponible para beber, cultivar alimentos y mantener la industria. En los países tropicales, los bosques cumplen una función muy importante en el ciclo del agua. Las hojas de los árboles capturan la humedad de las nubes, las raíces sostienen el suelo y la materia orgánica funciona como una esponja que guarda la lluvia y la libera poco a poco hacia los ríos y los acuíferos. Cuando un bosque se corta, el suelo queda desprotegido; la lluvia lo arrastra, los ríos se llenan de sedimentos y, en la época seca, las nacientes pierden caudal. Por esa razón, proteger las zonas boscosas cercanas a las fuentes de agua es una tarea de toda la comunidad. En muchas regiones rurales, los vecinos se organizan en asociaciones que administran los acueductos, revisan las tuberías, cuidan las nacientes y enseñan a las nuevas generaciones a usar el agua con responsabilidad. En el hogar también hay mucho por hacer. Cerrar el tubo mientras se lavan los dientes, reparar las fugas a tiempo, regar las plantas en las horas frescas y reutilizar el agua de lluvia son acciones sencillas que, sumadas, representan un ahorro enorme. En los centros de trabajo y de estudio, es posible instalar llaves de cierre automático, revisar los servicios sanitarios con frecuencia y separar correctamente los residuos para que no contaminen los ríos. Los aceites usados, las pinturas y los productos químicos nunca deben verterse en el desagüe, porque una pequeña cantidad puede dañar miles de litros de agua. La educación ambiental es la base de todos estos cambios. Cuando una persona comprende de dónde viene el agua que sale por el tubo y hacia dónde va después de usarla, valora mucho más cada gota. Cuidar el agua y los bosques es cuidar la salud, la economía y el futuro de las familias. Cada acción cuenta, y el mejor momento para empezar es hoy.'];
+
+const NIV=[
+ {n:1,g:'Básico',t:'Fila guía',d:'Letras de la fila central: a s d f g h j k l ñ.',pool:P1,c:20,meta:10,lim:0},
+ {n:2,g:'Básico',t:'Fila superior',d:'Se suman q w e r t y u i o p.',pool:P2,c:22,meta:14,lim:0},
+ {n:3,g:'Básico',t:'Todo el alfabeto',d:'Palabras comunes con todas las letras.',pool:P3,c:25,meta:18,lim:0},
+ {n:4,g:'Intermedio',t:'Tildes y eñe',d:'Palabras con á é í ó ú, ü y ñ.',pool:P4,c:25,meta:20,lim:0},
+ {n:5,g:'Intermedio',t:'Frases cortas',d:'Mayúsculas, espacios y punto final.',pool:P5,c:6,meta:24,lim:0},
+ {n:6,g:'Intermedio',t:'Puntuación y números',d:'Signos, dígitos y oraciones completas.',pool:P6,c:5,meta:27,lim:0},
+ {n:7,g:'Avanzado',t:'Párrafos',d:'Dos párrafos completos. Límite de 5 minutos.',pool:P7,c:2,meta:30,lim:300},
+ {n:8,g:'Avanzado',t:'Página completa',d:'Textos de una página completa. Sesión de 60 minutos.',pool:PAG,c:1,meta:35,lim:3600,hora:true}];
+const GRP={'Básico':'palabras sencillas','Intermedio':'tildes, frases y signos','Avanzado':'párrafos y páginas con tiempo'};
+const APRUEBA=70;
+
+/* ======= Guardado en cookies (con respaldo) ======= */
+const CK='mecano_avance';let modo='cookies';
+const sec=location.protocol==='https:'?';SameSite=None;Secure':';SameSite=Lax';
+function ckGet(){try{const m=document.cookie.split('; ').find(x=>x.startsWith(CK+'='));return m?decodeURIComponent(m.slice(CK.length+1)):null}catch(e){return null}}
+function ckSet(v){try{document.cookie=CK+'='+encodeURIComponent(v)+';max-age=31536000;path=/'+sec;return ckGet()===v}catch(e){return false}}
+let MEM=null;
+function cargar(){let raw=ckGet();if(raw===null){try{raw=localStorage.getItem(CK)}catch(e){}}
+ let d=null;try{d=JSON.parse(raw)}catch(e){}
+ return Object.assign({nombre:'',max:1,best:{},hist:[]},d||MEM||{})}
+function guardar(){const v=JSON.stringify(D);MEM=D;
+ if(ckSet(v)){modo='cookies'}else{try{localStorage.setItem(CK,v);modo='local'}catch(e){modo='mem'}}
+ $('store').textContent=modo==='cookies'?'Avance guardado en las cookies del navegador':modo==='local'?'Este navegador bloquea cookies aquí: avance guardado en el almacenamiento local':'El navegador no permite guardar: el avance se perderá al cerrar'}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=cargar();
+
+/* ======= Menú ======= */
+function menu(){
+ $('nombre').value=D.nombre||'';
+ let h='',g='';
+ NIV.forEach(L=>{
+  if(L.g!==g){g=L.g;h+=`<div class="grp"><h2>${g}</h2><span>${GRP[g]}</span></div><div class="lv">`}
+  const lock=L.n>D.max,b=D.best[L.n];
+  const est=lock?'<span class="pill">Bloqueado</span>':b>=APRUEBA?'<span class="pill ok">Aprobado</span>':L.n===D.max?'<span class="pill go">Siguiente</span>':'<span class="pill">Disponible</span>';
+  h+=`<button class="lvc" data-n="${L.n}" ${lock?'disabled':''}><span class="num">Nivel ${L.n} · meta ${L.meta} ppm${L.lim?' · '+fmt(L.lim):''}</span><h3>${L.t}</h3><p>${lock?'Aprueba el nivel '+(L.n-1)+' con '+APRUEBA+' puntos o más.':L.d}</p><div class="foot"><span>${b?'Mejor nota: <b>'+b+'</b>':'Sin intentos'}</span>${est}</div></button>`;
+  const nx=NIV[L.n];if(!nx||nx.g!==g)h+='</div>'});
+ $('niveles').innerHTML=h;
+ const ap=NIV.filter(L=>D.best[L.n]>=APRUEBA).length;
+ $('avance').textContent=`${ap} de ${NIV.length} niveles aprobados`;$('avbar').style.width=(ap/NIV.length*100)+'%';
+ $('hist').innerHTML=D.hist.length?`<table class="stack"><thead><tr><th>Fecha</th><th>Nivel</th><th>Nota</th><th>PPM</th><th>Precisión</th><th>Errores</th><th>Tiempo</th></tr></thead><tbody>${D.hist.map(r=>`<tr><td>${esc(r.f)}</td><td>${esc(r.n)} · ${esc((NIV[r.n-1]||{}).t||'')}</td><td class="n"><b>${esc(r.p)}</b></td><td class="n">${esc(r.v)}</td><td class="n">${esc(r.a)} %</td><td class="n">${esc(r.e)}</td><td class="n">${esc(fmt(r.t))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Todavía no hay ejercicios. Empiece por el nivel 1.</p>';
+ ver('menu')}
+function ver(id){['menu','practica','resultado'].forEach(x=>$(x).classList.toggle('hide',x!==id));scrollTo(0,0)}
+function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+
+$('niveles').addEventListener('click',e=>{const b=e.target.closest('.lvc');if(b&&!b.disabled)iniciar(+b.dataset.n)});
+$('nombre').addEventListener('input',e=>{D.nombre=e.target.value.trim();guardar()});
+let armR=0,armD=0;
+$('bReset').addEventListener('click',e=>{if(!armR){armR=1;e.target.textContent='¿Seguro? Clic otra vez para borrar';setTimeout(()=>{armR=0;e.target.textContent='Borrar mi avance'},4000);return}
+ D={nombre:D.nombre,max:1,best:{},hist:[]};guardar();armR=0;e.target.textContent='Borrar mi avance';menu()});
+$('bDoc').addEventListener('click',e=>{if(!armD){armD=1;e.target.textContent='¿Desbloquear los 8 niveles? Clic otra vez';setTimeout(()=>{armD=0;e.target.textContent='Desbloquear todos (modo docente)'},4000);return}
+ D.max=NIV.length;guardar();armD=0;e.target.textContent='Desbloquear todos (modo docente)';menu()});
+
+/* ======= Teclado virtual (latinoamericano) ======= */
+const FILAS=[
+ [['|','°',0],['1','!',0],['2','"',1],['3','#',2],['4','$',3],['5','%',3],['6','&',4],['7','/',4],['8','(',5],['9',')',6],['0','=',7],["'",'?',7],['¿','¡',7]],
+ [['q','',0],['w','',1],['e','',2],['r','',3],['t','',3],['y','',4],['u','',4],['i','',5],['o','',6],['p','',7],['´','¨',7],['+','*',7]],
+ [['a','',0],['s','',1],['d','',2],['f','',3],['g','',3],['h','',4],['j','',4],['k','',5],['l','',6],['ñ','',7],['{','[',7],['}',']',7]],
+ [['<','>',0],['z','',0],['x','',1],['c','',2],['v','',3],['b','',3],['n','',4],['m','',4],[',',';',5],['.',':',6],['-','_',7]]];
+const DEDOS=['meñique izquierdo','anular izquierdo','medio izquierdo','índice izquierdo','índice derecho','medio derecho','anular derecho','meñique derecho','pulgar'];
+const MAP={};
+const pre=['','<span class="ky w15 f8">Tab</span>','<span class="ky w2 f8">Mayús</span>','<span class="ky w23 f8" id="shL">Shift</span>'];
+const post=['<span class="ky w2 f8">Borrar</span>','','<span class="ky w15 f8">Enter</span>','<span class="ky w23 f8" id="shR">Shift</span>'];
+let kh='';
+FILAS.forEach((r,ri)=>{kh+='<div class="row">'+pre[ri];r.forEach(([b,s,f],i)=>{const id='k'+ri+'_'+i,let_=/^[a-zñ]$/.test(b);
+  MAP[b]={id,f};if(let_)MAP[b.toUpperCase()]={id,f,sh:1};if(s)MAP[s]={id,f,sh:1};
+  kh+=`<span class="ky f${f}" id="${id}">${s&&!let_?'<small>'+esc(s)+'</small>':''}${esc(let_?b.toUpperCase():b)}</span>`});kh+=post[ri]+'</div>'});
+kh+='<div class="row"><span class="ky w2 f8">Ctrl</span><span class="ky w15 f8">Alt</span><span class="ky sp f8" id="sp">espacio</span><span class="ky w15 f8">Alt Gr</span><span class="ky w2 f8">Ctrl</span></div>';
+$('kb').innerHTML=kh;
+$('kb').insertAdjacentHTML('afterend','<div class="leg">'+DEDOS.map((d,i)=>`<span><i class="f${i}"></i>${d[0].toUpperCase()+d.slice(1)}</span>`).join('')+'</div>');
+MAP[' ']={id:'sp',f:8};
+const DK=MAP['´'].id;
+for(const[a,v]of Object.entries({'á':'a','é':'e','í':'i','ó':'o','ú':'u'})){MAP[a]={...MAP[v],dead:1};MAP[a.toUpperCase()]={...MAP[v],sh:1,dead:1}}
+MAP['ü']={...MAP['u'],dead:1,dsh:1};
+let lit=[];
+function luz(ch){lit.forEach(e=>e.classList.remove('on','dk'));lit=[];
+ const m=MAP[ch];if(!m){$('hint').innerHTML=ch?`Siguiente: <kbd>${esc(ch)}</kbd>`:'';return}
+ const add=(id,c)=>{const e=$(id);if(e){e.classList.add(c);lit.push(e)}};
+ add(m.id,'on');if(m.sh)add(m.f<4?'shR':'shL','on');if(m.dead)add(DK,'dk');
+ const nom=ch===' '?'espacio':ch;
+ let t=`Siguiente: <kbd>${esc(nom)}</kbd> <span>Dedo: ${DEDOS[m.f]}</span>`;
+ if(m.dead)t+=`<span>Primero la tecla ${m.dsh?'Shift + ´ (diéresis ¨)':'´ (tilde)'}, luego ${m.sh?'Shift + ':''}la vocal</span>`;
+ else if(m.sh)t+=`<span>Mantenga Shift con la otra mano</span>`;
+ $('hint').innerHTML=t}
+function flash(ch){const m=MAP[ch];if(!m)return;const e=$(m.id);e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),220)}
+
+/* ======= Práctica ======= */
+let S=null,tick=null;
+function mezcla(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function texto(L){if(L.hora)return PAG[S.pag%PAG.length];
+ let out=[];while(out.length<L.c){mezcla(L.pool).forEach(w=>{if(out.length<L.c&&out[out.length-1]!==w)out.push(w)})}return out.join(' ')}
+function iniciar(n){const L=NIV[n-1];
+ S={L,pag:0,pos:0,marks:[],tecl:0,err:0,ok:0,errPend:0,acc:0,t0:0,run:false,pausa:false,fallas:{},chars:0};
+ S.txt=texto(L);S.chars=0;
+ $('pTit').textContent=`Nivel ${L.n} · ${L.t}`;
+ $('pSub').textContent=L.d+` Meta: ${L.meta} palabras por minuto.`;
+ $('sTl').textContent=L.lim?'Tiempo restante':'Tiempo';
+ $('bPausa').textContent='Pausar';
+ $('veil').textContent='Haga clic aquí y empiece a escribir. El tiempo corre con la primera tecla.';$('veil').classList.remove('hide');
+ pintar();act();ver('practica');enfocar()}
+function pintar(){S.marks=new Array(S.txt.length).fill(0);
+ $('texto').innerHTML=[...S.txt].map(c=>`<span>${esc(c)}</span>`).join('');$('texto').scrollTop=0;cursor()}
+function cursor(){const sp=$('texto').children;const prev=$('texto').querySelector('.cur');if(prev)prev.classList.remove('cur');
+ const s=sp[S.pos];if(s){s.classList.add('cur');const b=$('texto');if(s.offsetTop<b.scrollTop+8||s.offsetTop>b.scrollTop+b.clientHeight-60)b.scrollTop=s.offsetTop-50}
+ luz(S.txt[S.pos]||'');
+ const p=S.L.hora?tiempo()/S.L.lim:S.pos/S.txt.length;$('prog').style.width=Math.min(100,p*100)+'%'}
+function tiempo(){return S.acc+(S.run?(performance.now()-S.t0)/1000:0)}
+function arrancar(){if(S.run||S.pausa)return;S.run=true;S.t0=performance.now();clearInterval(tick);tick=setInterval(act,250)}
+function act(){if(!S)return;const t=tiempo();
+ if(S.L.lim&&t>=S.L.lim){fin('tiempo');return}
+ $('sT').textContent=fmt(S.L.lim?S.L.lim-t:t);
+ const min=t/60;$('sP').textContent=min>0.05?Math.round(S.ok/5/min):0;
+ $('sA').textContent=(S.tecl?Math.round((S.tecl-S.err)/S.tecl*100):100)+' %';
+ $('sE').textContent=S.err;
+ if(S.L.hora)$('prog').style.width=Math.min(100,t/S.L.lim*100)+'%'}
+function escribe(ch){if(!S||S.pausa||S.done)return;arrancar();$('veil').classList.add('hide');
+ const exp=S.txt[S.pos];if(exp===undefined)return;
+ S.tecl++;const sp=$('texto').children[S.pos];
+ if(ch===exp){S.marks[S.pos]=1;S.ok++;sp.className='k'}
+ else{S.marks[S.pos]=2;S.err++;sp.className='x';S.fallas[exp]=(S.fallas[exp]||0)+1;flash(exp)}
+ S.pos++;
+ if(S.pos>=S.txt.length){
+  if(S.L.hora){S.errPend+=S.marks.filter(m=>m===2).length;S.pag++;S.txt=texto(S.L);S.pos=0;pintar();act();return}
+  fin('completo');return}
+ cursor();act()}
+function borra(){if(!S||S.pausa||S.done||S.pos===0)return;S.pos--;
+ if(S.marks[S.pos]===1)S.ok--;S.marks[S.pos]=0;$('texto').children[S.pos].className='';cursor();act()}
+function pausa(){if(!S||S.done)return;
+ if(!S.pausa){if(S.run){S.acc=tiempo();S.run=false}clearInterval(tick);S.pausa=true;$('bPausa').textContent='Continuar';$('veil').textContent='En pausa. Pulse Continuar o haga clic aquí.';$('veil').classList.remove('hide')}
+ else{S.pausa=false;$('bPausa').textContent='Pausar';$('veil').classList.add('hide');if(S.tecl){arrancar()}enfocar()}}
+function enfocar(){const c=$('cap');c.value='';c.focus({preventScroll:true})}
+
+const cap=$('cap');
+function lee(){const v=cap.value.normalize('NFC');cap.value='';for(const ch of v)escribe(ch)}
+cap.addEventListener('input',e=>{if(e.isComposing)return;lee()});
+cap.addEventListener('compositionend',lee);
+cap.addEventListener('keydown',e=>{if(e.key==='Backspace'){e.preventDefault();borra()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault()}else if(e.key==='Escape'){e.preventDefault();pausa()}});
+cap.addEventListener('paste',e=>e.preventDefault());
+cap.addEventListener('focus',()=>{$('texto').classList.add('foc');if(S&&!S.pausa&&S.tecl)$('veil').classList.add('hide')});
+cap.addEventListener('blur',()=>{$('texto').classList.remove('foc');if(S&&!S.done&&!S.pausa&&S.tecl){$('veil').textContent='Haga clic aquí para seguir escribiendo.'+(S.L.lim?' El tiempo sigue corriendo.':'');$('veil').classList.remove('hide')}});
+$('veil').addEventListener('click',()=>{if(S&&S.pausa)pausa();else enfocar()});
+$('texto').addEventListener('click',enfocar);
+$('bPausa').addEventListener('click',pausa);
+$('bRein').addEventListener('click',()=>{clearInterval(tick);$('veil').textContent='Haga clic aquí y empiece a escribir. El tiempo corre con la primera tecla.';$('veil').classList.remove('hide');iniciar(S.L.n)});
+$('bFin').addEventListener('click',()=>fin('manual'));
+$('bVolver').addEventListener('click',()=>{clearInterval(tick);S=null;menu()});
+
+/* ======= Calificación ======= */
+let R=null;
+function fin(motivo){if(!S||S.done)return;S.acc=tiempo();S.run=false;S.done=true;clearInterval(tick);
+ const L=S.L,t=Math.max(S.acc,1),min=t/60;
+ const prec=S.tecl?(S.tecl-S.err)/S.tecl:0;
+ const ppm=S.ok/5/min;
+ const sinCorr=S.errPend+S.marks.filter(m=>m===2).length;
+ const comp=L.hora?Math.min(1,t/L.lim):motivo==='completo'?1:S.pos/S.txt.length;
+ const pPrec=Math.max(0,Math.min(1,(prec-0.75)/0.25))*100;
+ const pVel=Math.min(1,ppm/L.meta)*100;
+ const pComp=comp*100;
+ let nota=Math.round(0.5*pPrec+0.3*pVel+0.2*pComp);
+ nota=S.tecl<5?1:Math.max(1,Math.min(100,nota));
+ const top=Object.entries(S.fallas).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ R={L,nota,prec,ppm,t,err:S.err,sinCorr,tecl:S.tecl,ok:S.ok,comp,pPrec,pVel,pComp,top,motivo,pag:S.pag};
+ const prev=D.best[L.n]||0;D.best[L.n]=Math.max(prev,nota);
+ if(nota>=APRUEBA&&L.n===D.max&&D.max<NIV.length)D.max=L.n+1;
+ const hoy=new Date();const f=hoy.toLocaleDateString('es-CR',{day:'2-digit',month:'short'})+' '+hoy.toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit'});
+ D.hist.unshift({f,n:L.n,p:nota,v:Math.round(ppm),a:Math.round(prec*100),e:S.err,t:Math.round(t)});D.hist=D.hist.slice(0,10);
+ guardar();resultado()}
+function resultado(){const r=R,L=r.L,pasa=r.nota>=APRUEBA;
+ $('rTit').textContent=`Nivel ${L.n} · ${L.t}`;
+ const motivo={completo:'Texto completado.',tiempo:'Se agotó el tiempo del ejercicio.',manual:'Ejercicio terminado por el estudiante.'}[r.motivo];
+ $('rSub').textContent=(D.nombre?D.nombre+' · ':'')+motivo+(L.hora?` Páginas completas: ${r.pag}.`:'');
+ $('ring').style.setProperty('--v',r.nota);$('ring').style.setProperty('--rc',pasa?'var(--ok)':'var(--acc)');
+ $('rNota').textContent=r.nota;
+ $('rVer').textContent=pasa?(L.n<NIV.length?`Aprobado. El nivel ${L.n+1} está disponible.`:'Aprobado. Completó el nivel más alto.'):`Necesita ${APRUEBA} puntos para aprobar. Practique las teclas marcadas y vuelva a intentarlo.`;
+ $('rParts').innerHTML=[['Precisión',r.pPrec,Math.round(r.prec*100)+' % de aciertos','50 %'],['Velocidad',r.pVel,Math.round(r.ppm)+' de '+L.meta+' ppm','30 %'],['Avance',r.pComp,Math.round(r.comp*100)+' % '+(L.hora?'de la hora':'del texto'),'20 %']]
+  .map(([n,v,d,w])=>`<div class="part"><div class="lab"><span>${n} <span class="sub">· peso ${w} · ${d}</span></span><b>${Math.round(v)}</b></div><div class="tr"><i style="width:${v}%"></i></div></div>`).join('');
+ const p100=r.tecl?(r.err/r.tecl*100).toFixed(1):'0';
+ $('rFacts').innerHTML=[[r.err,'Errores cometidos'],[r.sinCorr,'Errores sin corregir'],[p100+' %','Errores por cada 100 teclas'],[Math.round(r.ppm),'Palabras por minuto'],[r.tecl,'Teclas pulsadas'],[fmt(r.t),'Tiempo utilizado']]
+  .map(([b,s])=>`<div class="fx"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ $('rChips').innerHTML=r.top.length?r.top.map(([k,c])=>`<span>${esc(k===' '?'espacio':k)} × ${c}</span>`).join(''):'<span style="border-color:var(--ok);color:var(--ok)">Sin errores</span>';
+ $('rSig').classList.toggle('hide',!(pasa&&L.n<NIV.length));
+ $('rTxt').classList.add('hide');$('rCopy').textContent='Copiar resultado';
+ ver('resultado')}
+function resumen(){const r=R;return `Resultado de mecanografía\nEstudiante: ${D.nombre||'(sin nombre)'}\nNivel ${r.L.n}: ${r.L.t}\nNota: ${r.nota}/100 (${r.nota>=APRUEBA?'aprobado':'no aprobado'})\nErrores cometidos: ${r.err} · sin corregir: ${r.sinCorr}\nPrecisión: ${Math.round(r.prec*100)} %\nVelocidad: ${Math.round(r.ppm)} ppm (meta ${r.L.meta})\nTiempo: ${fmt(r.t)}\nFecha: ${new Date().toLocaleString('es-CR')}`}
+$('rCopy').addEventListener('click',async()=>{const t=resumen();try{await navigator.clipboard.writeText(t);$('rCopy').textContent='Copiado ✓'}catch(e){const a=$('rTxt');a.value=t;a.classList.remove('hide');a.select();$('rCopy').textContent='Seleccione y copie el texto'}});
+$('rSig').addEventListener('click',()=>iniciar(R.L.n+1));
+$('rRep').addEventListener('click',()=>{$('veil').textContent='Haga clic aquí y empiece a escribir. El tiempo corre con la primera tecla.';$('veil').classList.remove('hide');iniciar(R.L.n)});
+$('rMenu').addEventListener('click',menu);
+
+guardar();menu();
+}
+</script>
+</body>
+</html>
